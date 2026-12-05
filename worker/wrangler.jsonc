@@ -26,7 +26,9 @@
     ]
   },
   "vars": {
-    "APP_ORIGINS": "https://fantasycricketgame.vercel.app"
+    "APP_ORIGINS": "https://fantasycricketgame.vercel.app",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGglqV0mve3sj_BU",
+    "TURNSTILE_HOSTNAMES": "fantasycricketgame.vercel.app,fantasy-cricket.fantasy-cricket-api.workers.dev"
   },
   "ratelimits": [
     {
