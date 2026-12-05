@@ -1,3 +1,4 @@
+import { currentDrafter } from '../../../shared/draft.mjs';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../api/api';
 import { useNotify } from './useNotify';
@@ -51,8 +52,7 @@ export function useDraft(leagueId, userId, onTimeout, options = {}) {
         if (turnOrder.length === 0) return;
 
         const currentPick = draftState.current_pick;
-        const currentPickIndex = currentPick % turnOrder.length;
-        const currentTurnUserId = turnOrder[currentPickIndex];
+        const currentTurnUserId = currentDrafter(draftState);
         const isTurnOnAutoDraft = hasServerAutoDraftMode
             ? autoDraftUserIds.includes(currentTurnUserId)
             : (localAutoDraft && currentTurnUserId === userId);
@@ -151,7 +151,7 @@ export function useDraft(leagueId, userId, onTimeout, options = {}) {
     };
 
     const isMyTurn = draftState?.is_active && draftState.turn_order && 
-                     draftState.turn_order[draftState.current_pick % draftState.turn_order.length] === userId;
+                     currentDrafter(draftState) === userId;
 
     return {
         draftState,

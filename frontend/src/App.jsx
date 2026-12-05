@@ -1,3 +1,4 @@
+import LeagueGate from './components/LeagueGate';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import AuthView from './components/AuthView';
@@ -254,7 +255,7 @@ const App = () => {
                 return (
                     <section id="dashboard-view" className="view tab-content">
                         <div className="dashboard-header">
-                            <h2>Tournament Dashboard</h2>
+                            <h2>Your squad</h2>
                             <div className="stats-overview">
                                 <div className="stat-card">
                                     <span className="label">My Squad</span>
@@ -280,7 +281,7 @@ const App = () => {
                         )}
 
                         <div className={`main-layout ${!hasActiveDraftSession ? 'no-draft' : ''}`.trim()}>
-                            {hasActiveDraftSession && (
+                            {(
                                 <PlayerList 
                                     players={Object.values(allPlayersData.players || {})} 
                                     draftedPlayers={draftedPlayers} 
@@ -290,6 +291,7 @@ const App = () => {
                                     isDraftActive={hasActiveDraftSession}
                                     isMyTurn={draft.isMyTurn} 
                                     onPlayerClick={handleOpenPlayerStats}
+                                    onClaimPlayer={async name=>{await api.claimFreeAgent(league.id,name);await loadData();notify('Player added to your squad. Save your XI if you want them to start.','success');}}
                                     onDraftPick={async (player) => {
                                         if (!league) return notify('You must join a league before drafting!', 'error');
                                         if (!hasActiveDraftSession) {
@@ -389,16 +391,17 @@ const App = () => {
             <div id="nav-tabs" className="container">
                 <div className="tabs">
                     {[
-                        { id: 'dashboard', label: 'Dashboard' },
-                        { id: 'trade', label: 'Trade Center' },
+                        { id: 'dashboard', label: 'Squad' },
+                        { id: 'trade', label: 'Trades' },
                         { id: 'league', label: 'Leagues' },
                         { id: 'fixtures', label: 'Gameweeks' },
                         isCommissioner && { id: 'commissioner', label: 'Commissioner' },
-                        { id: 'scoreboard', label: 'Scoreboard' },
+                        { id: 'scoreboard', label: 'Standings' },
                         { id: 'account', label: 'Account' },
                     ].filter(Boolean).map(tab => (
                         <button 
                             key={tab.id}
+                            aria-current={activeTab === tab.id ? 'page' : undefined}
                             className={`tab-link ${activeTab === tab.id ? 'active' : ''}`} 
                             onClick={() => setActiveTab(tab.id)}
                         >
@@ -408,7 +411,7 @@ const App = () => {
                 </div>
             </div>
             <main className="container">
-                {renderTabContent()}
+                <LeagueGate tab={activeTab} league={league} onJoin={() => setActiveTab('league')}>{renderTabContent()}</LeagueGate>
             </main>
             <PlayerStatsModal
                 playerName={selectedPlayerName}

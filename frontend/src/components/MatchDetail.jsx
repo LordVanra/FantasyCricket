@@ -11,13 +11,14 @@ export default function MatchDetail({ match, week, name, onClose }) {
         Promise.all([match.team_a_id, match.team_b_id].map(id=>api.getMatchTeamBreakdown(match.id,id)))
             .then(rows=>{if(!stopped)setTeams(rows);}).catch(e=>{if(!stopped)setError(e.message);});
         return ()=>{stopped=true;};
-    }, [match.id, match.status, match.team_a_score, match.team_b_score]);
+    }, [match.id, match.status, match.team_a_score, match.team_b_score, match.finalized_at]);
     const end = week?.team_matches?.length ? Math.max(...week.team_matches.map(m=>Date.parse(m.startTime)))+4*3600000 : null;
     return <section className="tab-content match-detail">
         <button className="btn" onClick={onClose}>← Back to gameweeks</button>
         <div className="card">
             <h2>{name(match.team_a_id)} vs {name(match.team_b_id)}</h2>
-            <p>Gameweek {match.round_number} · {match.status}</p>
+            <p>{match.stage==='semifinal'?'Semifinal':match.stage==='final'?'Final':`Gameweek ${match.round_number}`} · {match.status}</p>
+            {match.stage && match.stage!=='group' && match.winner_id && <p>Winner: <strong>{name(match.winner_id)}</strong>{match.tiebreak ? ' · Higher group-stage seed' : ''}</p>}
             <h3>{points(match.team_a_score)} : {points(match.team_b_score)} points</h3>
             {week && <p>XI locks: {date(week.lock_at)}</p>}
             {end && <p>Expected finish: <strong>{date(end)}</strong> (your local time)</p>}

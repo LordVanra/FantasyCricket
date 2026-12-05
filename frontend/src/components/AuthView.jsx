@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../api/api';
+import SignupChallenge from './SignupChallenge';
 import { useNotify } from '../hooks/useNotify';
 
 const AuthView = ({ authData }) => {
@@ -6,16 +8,21 @@ const AuthView = ({ authData }) => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [siteKey,setSiteKey]=useState(null),[token,setToken]=useState(''),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false);
+    useEffect(()=>{let stopped=false;api.getAuthConfig().then(c=>{if(!stopped)setSiteKey(c.turnstileSiteKey);}).catch(()=>{});return()=>{stopped=true;};},[]);
     const { notify } = useNotify();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if(busy)return;
+        setBusy(true);
         try {
             if (isSignUp) {
                 if (password !== confirmPassword) {
                     throw new Error('Passwords do not match!');
                 }
-                await authData.signUp(username, password);
+                if(!token)throw new Error('Complete the verification challenge.');
+                await authData.signUp(username, password, token);
                 notify('Account created! You can now Sign In.', 'success');
                 setIsSignUp(false); // Switch to sign in view
             } else {
@@ -23,7 +30,7 @@ const AuthView = ({ authData }) => {
             }
         } catch (error) {
             notify(error.message, 'error');
-        }
+        } finally {setBusy(false);setToken('');setAttempt(n=>n+1);}
     };
 
     return (
@@ -35,7 +42,7 @@ const AuthView = ({ authData }) => {
                         <label htmlFor="username">Username</label>
                         <input
                             type="text"
-                            id="username"
+                            id="username" autoComplete="username" minLength={3} maxLength={32}
                             required
                             placeholder="cricket_fan_123"
                             value={username}
@@ -46,7 +53,7 @@ const AuthView = ({ authData }) => {
                         <label htmlFor="password">Password</label>
                         <input
                             type="password"
-                            id="password"
+                            id="password" minLength={8} maxLength={128} autoComplete={isSignUp?'new-password':'current-password'}
                             required
                             placeholder="********"
                             value={password}
@@ -66,8 +73,9 @@ const AuthView = ({ authData }) => {
                             />
                         </div>
                     )}
-                    <button type="submit" id="auth-submit" className="btn btn-primary">
-                        {isSignUp ? 'Sign Up' : 'Sign In'}
+                    {isSignUp && (siteKey ? <SignupChallenge key={attempt} siteKey={siteKey} onToken={setToken}/> : <p role="status">Account verification is unavailable. Please try again later.</p>)}
+                    <button disabled={busy || (isSignUp && (!siteKey || !token))} type="submit" id="auth-submit" className="btn btn-primary">
+                        {busy?'Please wait…':isSignUp ? 'Sign Up' : 'Sign In'}
                     </button>
                 </form>
                 <p className="auth-toggle">
@@ -79,7 +87,7 @@ const AuthView = ({ authData }) => {
                         id="toggle-auth"
                         onClick={(e) => {
                             e.preventDefault();
-                            setIsSignUp(!isSignUp);
+                            if(!busy){setToken('');setIsSignUp(!isSignUp);}
                         }}
                     >
                         {isSignUp ? 'Sign In' : 'Sign Up'}

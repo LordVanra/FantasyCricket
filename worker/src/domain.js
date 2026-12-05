@@ -1,3 +1,4 @@
+import { currentDrafter } from '../../shared/draft.mjs';
 export function check(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { status });
 }
@@ -27,6 +28,8 @@ export function ensureDefaultLineups(s, stats) {
     }
     selected.push(...owned.filter(n=>!selected.includes(n)).slice(0,11-selected.length));
     try { validateLineup(s,id,selected,stats); } catch { continue; }
+    const roleOrder={batsman:0,allrounder:1,bowler:2};
+    selected.sort((a,b)=>(roleOrder[stats.players[a]?.playerType?.toLowerCase()] ?? 1)-(roleOrder[stats.players[b]?.playerType?.toLowerCase()] ?? 1));
     s.teams[id]={...s.teams[id],id,league_id:s.id,starting_11:selected,squad:owned,auto_generated:true,updated_at:now()};
   }
 }
@@ -38,7 +41,7 @@ export function startDraft(s, actor, order, stats) {
   check(Array.isArray(order) && order.length >= 2 && order.length === s.members.length && new Set(order).size === order.length && order.every(id => s.members.some(m => m.id === id)), 'Draft order must contain every member exactly once');
   check(Object.keys(stats.players || {}).length >= order.length * 15, 'Not enough tournament players for 15-player squads');
   s.drafted = []; s.teams = {}; s.trades = []; s.chat = [];
-  s.draft = { league_id: s.id, is_active: true, current_pick: 0, turn_order: order, picks: [], auto_draft_user_ids: [], turn_start_time: now() };
+  s.draft = { league_id: s.id, is_active: true, format: 'snake', current_pick: 0, turn_order: order, picks: [], auto_draft_user_ids: [], turn_start_time: now() };
   return s.draft;
 }
 export function pick(s, actor, target, player, expected, stats) {
@@ -47,7 +50,7 @@ export function pick(s, actor, target, player, expected, stats) {
   check(d?.is_active, 'Draft is not active');
   check(d.current_pick < d.turn_order.length * 15, 'Draft is complete');
   check(d.current_pick === expected, 'Pick mismatch: another client already picked', 409);
-  check(d.turn_order[d.current_pick % d.turn_order.length] === target, 'Not this player’s turn', 409);
+  check(currentDrafter(d) === target, 'Not this player’s turn', 409);
   check(actor === target || d.auto_draft_user_ids.includes(target), 'Only the current player can pick', 403);
   check(Object.hasOwn(stats.players || {}, player), 'Unknown tournament player');
   check(!s.drafted.some(p => p.player_id === player), 'Player already drafted', 409);
@@ -63,6 +66,16 @@ export function pick(s, actor, target, player, expected, stats) {
   d.turn_start_time = now();
   if (!d.is_active) ensureDefaultLineups(s, stats);
   return d;
+}
+export function claimFreeAgent(s, actor, player, stats) {
+  member(s, actor);
+  check(s.draft && !s.draft.is_active && s.draft.current_pick > 0, 'Complete the draft before adding free agents');
+  check(Object.hasOwn(stats.players || {}, player), 'Unknown competition player');
+  check(!s.drafted.some(d=>d.player_id===player), 'Player is already rostered', 409);
+  check(s.drafted.filter(d=>d.user_id===actor).length < 15, 'Your squad is full. Release a player first',409);
+  s.drafted.push({league_id:s.id,user_id:actor,player_id:player,player_name:player});
+  if(s.teams[actor]) s.teams[actor].squad=s.drafted.filter(d=>d.user_id===actor).map(d=>d.player_id);
+  return {player_id:player};
 }
 export function trade(s, actor, payload) {
   member(s, actor);
@@ -174,12 +187,12 @@ export function finalizeScores(s, actor, stats, ignored) {
 export function standings(s) {
   return s.members.map(user => {
     const row = { user_id: user.id, username: user.username, played: 0, won: 0, lost: 0, drawn: 0, points: 0, net_points: 0 };
-    for (const m of s.matches.filter(m => m.status === 'completed' && [m.team_a_id, m.team_b_id].includes(user.id))) {
+    for (const m of s.matches.filter(m => (!m.stage || m.stage === 'group') && m.status === 'completed' && [m.team_a_id, m.team_b_id].includes(user.id))) {
       row.played++;
       if (!m.winner_id) row.drawn++; else if (m.winner_id === user.id) row.won++; else row.lost++;
       row.net_points += (m.team_a_score - m.team_b_score) * (m.team_a_id === user.id ? 1 : -1);
     }
     row.points = row.won * 2 + row.drawn;
     return row;
-  }).sort((a, b) => b.points - a.points || b.net_points - a.net_points);
+  }).sort((a, b) => b.points - a.points || b.net_points - a.net_points || a.user_id.localeCompare(b.user_id));
 }

@@ -83,6 +83,7 @@ const MyTeam = ({ mySquad, starting11, setStarting11, playersData = {}, lineupVa
     const startingCard = (
         <div className="card starting-11">
                 <h3>Starting 11</h3>
+                <p className="hint">Save changes for upcoming matchups. Matches already underway keep their saved XI.</p>
                 <p className="hint">Need 4 batsmen, 4 bowlers, 2 allrounders + 1 flex player</p>
                 <div className="lineup-type-grid">
                     <span className={`lineup-chip ${counts.batsman >= 4 ? 'met' : ''}`}>Batsmen: {counts.batsman}/4</span>
@@ -93,8 +94,8 @@ const MyTeam = ({ mySquad, starting11, setStarting11, playersData = {}, lineupVa
                     {starting11.map((playerName, index) => (
                         <div key={playerName} className="squad-player">
                             <div className="reorder-actions">
-                                <button className="btn-arrow move-up" onClick={() => handleMoveUp(index)}>▲</button>
-                                <button className="btn-arrow move-down" onClick={() => handleMoveDown(index)}>▼</button>
+                                <button className="btn-arrow move-up" aria-label={`Move ${playerName} up`} disabled={index===0} onClick={() => handleMoveUp(index)}>▲</button>
+                                <button className="btn-arrow move-down" aria-label={`Move ${playerName} down`} disabled={index===starting11.length-1} onClick={() => handleMoveDown(index)}>▼</button>
                             </div>
                             <div>
                                 <button type="button" className="player-link-btn" onClick={() => onPlayerClick?.(playerName)}>

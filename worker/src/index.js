@@ -1,5 +1,6 @@
-import { createGameweeks, saveGameweekLineup, advanceGameweeks, removeFromFutureLineups } from './gameweeks.js';
-import { check, now, emptyLeague, member, commissioner, validateLineup, startDraft, pick, trade, actOnTrade, fixtures, finalizeScores, standings } from './domain.js';
+import {securityHeaders, peerIp, limit, readBody, verifySignup} from './security.js';
+import { createAutomaticGameweeks, saveGameweekLineup, advanceGameweeks, removeFromFutureLineups } from './gameweeks.js';
+import { check, now, emptyLeague, member, commissioner, validateLineup, claimFreeAgent, startDraft, pick, trade, actOnTrade, fixtures, finalizeScores, standings } from './domain.js';
 
 const enc = new TextEncoder();
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -55,11 +56,24 @@ async function rpc(db, user, op, p) {
   if (op === 'getTournamentStats') return stats(db);
   if (op === 'getLeagues') {
     const rows = await stmt(db, 'SELECT state FROM leagues LIMIT 200').all();
-    return rows.results.map(r => publicLeague(JSON.parse(r.state)));
+    return rows.results.map(r => JSON.parse(r.state)).filter(s => s.members.some(m => m.id === actor)).map(publicLeague);
   }
   if (op === 'getDefaultLeague' || op === 'createDefaultLeague') return defaultLeague(db);
   if (op === 'getUserProfile') return publicUser(user);
-  if (op === 'ensureUserProfile' || op === 'joinLeague') return join(db, user, p.leagueId);
+  if (op === 'joinLeagueByCode') {
+    const code = String(p.code || '').trim().toUpperCase();
+    check(code.length > 0 && code.length <= 64, 'Enter a valid league code');
+    const row = await stmt(db, 'SELECT state FROM leagues WHERE code = ?', code).first();
+    check(row, 'League not found with that code', 404);
+    const league = JSON.parse(row.state);
+    await join(db, user, league.id);
+    return publicLeague(league);
+  }
+  if (op === 'ensureUserProfile' || op === 'joinLeague') {
+    const league = (await getLeague(db, p.leagueId)).state;
+    member(league, actor);
+    return join(db, user, league.id);
+  }
   if (op === 'createLeague') {
     check(typeof p.name === 'string' && p.name.trim().length > 0 && p.name.length <= 80, 'League name must be 1–80 characters');
     const id = crypto.randomUUID(), code = crypto.randomUUID().slice(0, 8).toUpperCase();
@@ -109,12 +123,12 @@ async function rpc(db, user, op, p) {
     check(m?.breakdowns?.[userId], 'Match breakdown not available yet', 404);
     return { ...m.breakdowns[userId], finalized_at: m.finalized_at, score_due_at: m.score_due_at };
   }
-  const tournament = ['startDraft', 'makeDraftPick', 'saveUserTeam', 'updateRoundScores', 'setRoundDueDate', 'createGameweeks', 'saveGameweekLineup', 'releasePlayer', 'swapPlayers', 'updateTradeStatus'].includes(op) ? await stats(db) : null;
+  const tournament = ['startDraft', 'makeDraftPick', 'saveUserTeam', 'updateRoundScores', 'setRoundDueDate', 'createGameweeks', 'saveGameweekLineup', 'releasePlayer', 'claimFreeAgent', 'swapPlayers', 'updateTradeStatus'].includes(op) ? await stats(db) : null;
   return mutate(db, leagueId, state => {
     member(state, actor);
     if (state.gameweeks && tournament) advanceGameweeks(state, tournament);
     switch (op) {
-      case 'createGameweeks': return createGameweeks(state, actor, tournament, p.count, p.firstRound, Date.now(), p.historical === true);
+      case 'createGameweeks': return createAutomaticGameweeks(state, actor, tournament, p.historical === true);
       case 'saveGameweekLineup': return saveGameweekLineup(state, actor, p.round, p.starting11, tournament);
       case 'startDraft': return startDraft(state, actor, p.turnOrder, tournament);
       case 'makeDraftPick': return pick(state, actor, userId, p.playerId, p.currentPick, tournament);
@@ -139,6 +153,7 @@ async function rpc(db, user, op, p) {
         }
         return state.teams[actor];
       }
+      case 'claimFreeAgent': return claimFreeAgent(state,actor,p.playerId,tournament);
       case 'releasePlayer': {
         check(userId === actor, 'Cannot release another team’s player', 403);
         check(!state.draft?.is_active, 'Cannot release during a draft');
@@ -194,11 +209,12 @@ function cookie(request, token, age) {
   return `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${new URL(request.url).protocol === 'https:' ? '; Secure' : ''}`;
 }
 function response(data, status = 200, headers = {}) {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
+  return Response.json(data, { status, headers: { ...securityHeaders, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
 }
 export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil((async () => {
+      await stmt(env.DB, 'DELETE FROM challenge_redemptions WHERE expires_at < ?', Date.now()).run();
       const data = await stats(env.DB);
       const rows = await stmt(env.DB, "SELECT id FROM leagues WHERE json_type(state, '$.gameweeks') = 'array'").all();
       for (const row of rows.results) await mutate(env.DB, row.id, s => advanceGameweeks(s, data));
@@ -207,7 +223,10 @@ export default {
   async fetch(request, env) {
     try {
       const url = new URL(request.url);
-      if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+      if (!url.pathname.startsWith('/api/')) {
+        const asset=await env.ASSETS.fetch(request);const secured=new Response(asset.body,asset);
+        for(const [key,value] of Object.entries(securityHeaders)) secured.headers.set(key,value);return secured;
+      }
       if (url.pathname === '/api/health') {
         await stmt(env.DB, 'SELECT 1 FROM users LIMIT 1').first();
         return response({ ok: true, database: 'Cloudflare D1' });
@@ -217,7 +236,9 @@ export default {
       const origin = request.headers.get('origin');
       const allowedOrigins = (env.APP_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
       check(!origin || origin === url.origin || allowedOrigins.includes(origin), 'Origin not allowed', 403);
-      const raw = await request.text();
+      check(request.headers.get('Sec-Fetch-Site') !== 'cross-site', 'Cross-site request rejected',403);
+      await limit(env,'API_LIMITER',peerIp(request));
+      const raw = await readBody(request,url.pathname === '/api/admin/stats' ? 1800000 : 32768);
       check(enc.encode(raw).length <= (url.pathname === '/api/admin/stats' ? 1800000 : 32768), 'Request too large', 413);
       let body;
       try { body = JSON.parse(raw); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
@@ -239,13 +260,17 @@ export default {
         await stmt(env.DB, 'INSERT INTO tournament_stats(id, data, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at', JSON.stringify(body), now()).run();
         return response({ ok: true });
       }
+      check(url.pathname==='/api/rpc','Not found',404);
       const op = body.op, p = body.params || {};
+      check(typeof op==='string' && p && typeof p==='object' && !Array.isArray(p),'Invalid request',400);
+      if(op==='getAuthConfig') return response({turnstileSiteKey:env.TURNSTILE_SECRET_KEY && env.TURNSTILE_HOSTNAMES ? env.TURNSTILE_SITE_KEY || null : null});
       if (['signUp', 'signIn'].includes(op)) {
-        const limited = await env.AUTH_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || 'local' });
-        check(limited.success, 'Too many attempts. Try again in a minute.', 429);
+        await limit(env,'AUTH_LIMITER',peerIp(request));
         const email = String(p.email || '').trim().toLowerCase();
         check(/^[a-z0-9_\-.]{3,32}@fantasy-app\.internal$/.test(email), 'Username must be 3–32 letters, numbers, dots, dashes or underscores');
         check(typeof p.password === 'string' && p.password.length >= 8 && p.password.length <= 128, 'Password must be 8–128 characters');
+        await limit(env,'ACCOUNT_LIMITER',email);
+        if(op==='signUp'){await limit(env,'SIGNUP_LIMITER',peerIp(request));await verifySignup(request,env,p.turnstileToken);}
         let user = await stmt(env.DB, 'SELECT * FROM users WHERE email = ?', email).first();
         if (op === 'signUp') {
           check(!user, 'Username already exists', 409);
@@ -271,9 +296,15 @@ export default {
       const user = token ? await stmt(env.DB, 'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?', hash, Date.now()).first() : null;
       if (op === 'getUser') return response(publicUser(user));
       check(user, 'Please sign in again', 401);
+      await limit(env,'USER_LIMITER',user.id);
+      if(['joinLeagueByCode','createLeague','changePassword','deleteAccount'].includes(op)) await limit(env,'SENSITIVE_LIMITER',user.id);
       if (op === 'signOut') {
         await stmt(env.DB, 'DELETE FROM sessions WHERE token_hash = ?', hash).run();
         return response(null, 200, { 'Set-Cookie': cookie(request, '', 0) });
+      }
+      if (op === 'changePassword' || op === 'deleteAccount') {
+        check(typeof p.currentPassword==='string' && p.currentPassword.length<=128,'Enter your current password',400);
+        check(await passwordHash(p.currentPassword,user.salt)===user.password_hash,'Current password is incorrect',403);
       }
       if (op === 'changePassword') {
         check(typeof p.newPassword === 'string' && p.newPassword.length >= 8 && p.newPassword.length <= 128, 'Password must be 8–128 characters');
@@ -296,13 +327,13 @@ export default {
           delete s.teams[user.id];
           if (s.commissioner_id === user.id) s.commissioner_id = null;
         });
-        await stmt(env.DB, 'DELETE FROM users WHERE id = ?', user.id).run();
+        await env.DB.batch([stmt(env.DB, 'DELETE FROM sessions WHERE user_id = ?', user.id),stmt(env.DB, 'DELETE FROM users WHERE id = ?', user.id)]);
         return response(null, 200, { 'Set-Cookie': cookie(request, '', 0) });
       }
       return response(await rpc(env.DB, user, op, p) ?? null);
     } catch (e) {
       if (!e.status) console.error(e);
-      return response({ error: e.status ? e.message : 'Database request failed. Please retry.' }, e.status || 500);
+      return response({ error: e.status ? e.message : 'Database request failed. Please retry.' }, e.status || 500, e.status===429 ? {'Retry-After':'60'} : {});
     }
   }
 };

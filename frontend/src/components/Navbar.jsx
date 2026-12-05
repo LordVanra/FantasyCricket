@@ -13,7 +13,7 @@ const Navbar = ({ authData }) => {
                     {user && (
                         <>
                             <span id="league-badge" className="league-badge-nav">
-                                {league ? league.name : 'Loading...'}
+                                {league ? league.name : 'No league selected'}
                             </span>
                             <span id="user-email">{displayUsername}</span>
                             <button

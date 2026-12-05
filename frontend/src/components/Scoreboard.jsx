@@ -4,28 +4,26 @@ import api from '../api/api';
 const Scoreboard = ({ currentLeague, refreshTrigger }) => {
     const [standings, setStandings] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [error,setError]=useState('');
 
     useEffect(() => {
-        const loadStandings = async () => {
-            if (!currentLeague) return;
-            setLoading(true);
-            try {
-                const data = await api.getLeagueStandings(currentLeague.id);
-                setStandings(data);
-            } catch (error) {
-                console.error('Error loading standings:', error);
-            } finally {
-                setLoading(false);
-            }
+        let cancelled=false,timer;
+        setStandings([]);setLoading(true);setError('');
+        const load=async()=>{
+            if(!currentLeague) return;
+            try {const rows=await api.getLeagueStandings(currentLeague.id);if(!cancelled){setStandings(rows);setError('');}}
+            catch(e){if(!cancelled)setError(e.message);}
+            finally{if(!cancelled){setLoading(false);timer=setTimeout(load,30000);}}
         };
-
-        loadStandings();
-    }, [currentLeague, refreshTrigger]);
+        load();return()=>{cancelled=true;clearTimeout(timer);};
+    },[currentLeague?.id,refreshTrigger]);
 
     return (
         <section id="scoreboard-view" className="tab-content">
             <div className="card">
-                <h3>League Table</h3>
+                <h3>Group-stage standings</h3>
+                <p className="hint">{standings.length>=4?'Top four qualify for semifinals.':'Top two qualify for the final.'} Ranked by league points, then net fantasy points. Playoff results do not alter this table.</p>
+                {error && <p role="alert">{error}</p>}
                 <div className="table-container">
                     <table className="w-full text-left">
                         <thead>

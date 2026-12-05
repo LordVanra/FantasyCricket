@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/api';
+import SeasonSetup from './SeasonSetup';
 import { useNotify } from '../hooks/useNotify';
 
 const CommissionerPanel = ({ isCommissioner, currentLeague, currentUser, onLeagueChange, onStartDraft }) => {
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [draftBlocked,setDraftBlocked]=useState(true);
     const { notify } = useNotify();
 
     const loadMembers = async () => {
         if (!currentLeague || !isCommissioner) return;
         setLoading(true);
         try {
-            const data = await api.getAllUsers(currentLeague.id);
-            setMembers(data);
+            const [data,draft,weeks,matches] = await Promise.all([api.getAllUsers(currentLeague.id),api.getDraftState(currentLeague.id),api.getGameweeks(currentLeague.id),api.getFixtures(currentLeague.id)]);
+            setMembers(data);setDraftBlocked(Boolean(draft?.is_active || weeks.length || matches.some(m=>m.status==='completed')));
         } catch (error) {
             notify('Error loading members: ' + error.message, 'error');
         } finally {
@@ -64,10 +66,11 @@ const CommissionerPanel = ({ isCommissioner, currentLeague, currentUser, onLeagu
 
     return (
         <section id="commissioner-view" className="tab-content">
+            <div className="card"><SeasonSetup key={currentLeague?.id} leagueId={currentLeague?.id} onCreated={loadMembers}/></div>
             <div className="card">
                 <div className="card-header">
                     <h3>Commissioner Panel</h3>
-                    <button className="btn btn-accent" style={{ width: 'auto' }} onClick={handleStartDraft}>
+                    <button className="btn btn-accent" style={{ width: 'auto' }} disabled={loading || draftBlocked || members.length<2} onClick={handleStartDraft}>
                         Start Draft
                     </button>
                 </div>

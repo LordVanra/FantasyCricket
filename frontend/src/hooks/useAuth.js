@@ -16,11 +16,7 @@ export function useAuth() {
             const members = await api.getAllUsers(selected.id).catch(e => { if (e.status === 403) return null; throw e; });
             if (!members?.some(m => m.id === currentUser.id)) selected = null;
         }
-        if (!selected) {
-            selected = await api.getDefaultLeague();
-            await api.ensureUserProfile(currentUser.id, currentUser.username, selected.id);
-            selected = (await api.getLeagues()).find(l => l.id === selected.id);
-        }
+        if (!selected) selected = leagues[0] || null;
         return selected;
     }, []);
     const checkSession = useCallback(async () => {
@@ -48,8 +44,8 @@ export function useAuth() {
         if (version === generation.current) { setUser(data.user); setLeague(selected); setError(''); }
         return data.user;
     };
-    const signUp = async (username, password) => {
-        const { data } = await api.signUp(`${username.toLowerCase().trim()}@fantasy-app.internal`, password);
+    const signUp = async (username, password, turnstileToken) => {
+        const { data } = await api.signUp(`${username.toLowerCase().trim()}@fantasy-app.internal`, password, turnstileToken);
         return data.user;
     };
     const signOut = async () => {

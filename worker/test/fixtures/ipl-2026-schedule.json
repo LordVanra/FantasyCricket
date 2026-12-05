@@ -1,0 +1,831 @@
+{
+  "source": "https://www.espncricinfo.com/series/ipl-2026-1510719",
+  "rosterTeams": [
+    "Chennai Super Kings",
+    "Delhi Capitals",
+    "Gujarat Titans",
+    "Kolkata Knight Riders",
+    "Lucknow Super Giants",
+    "Mumbai Indians",
+    "Punjab Kings",
+    "Rajasthan Royals",
+    "Royal Challengers Bengaluru",
+    "Sunrisers Hyderabad"
+  ],
+  "schedule": [
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-sunrisers-hyderabad-1st-match-1527674/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-03-28T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "1st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-kolkata-knight-riders-2nd-match-1527675/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-03-29T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "2nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-chennai-super-kings-3rd-match-1527676/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-03-30T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "3rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-gujarat-titans-4th-match-1527677/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-03-31T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "4th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-delhi-capitals-5th-match-1527678/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-01T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "5th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-sunrisers-hyderabad-6th-match-1527679/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-04-02T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "6th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-punjab-kings-7th-match-1527680/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-04-03T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "7th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-mumbai-indians-8th-match-1527681/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-04T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "8th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-rajasthan-royals-9th-match-1527682/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-04T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "9th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-lucknow-super-giants-10th-match-1527683/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-04-05T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "10th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-chennai-super-kings-11th-match-1527684/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-04-05T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "11th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-punjab-kings-12th-match-1527685/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-04-06T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "12th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-mumbai-indians-13th-match-1527686/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-04-07T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "13th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-gujarat-titans-14th-match-1527687/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-08T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "14th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-lucknow-super-giants-15th-match-1527688/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-04-09T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "15th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-royal-challengers-bengaluru-16th-match-1527689/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-04-10T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "16th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-sunrisers-hyderabad-17th-match-1527690/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-04-11T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "17th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-delhi-capitals-18th-match-1527691/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-11T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "18th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-gujarat-titans-19th-match-1527692/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-12T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "19th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-royal-challengers-bengaluru-20th-match-1527693/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-04-12T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "20th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-rajasthan-royals-21st-match-1529264/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-04-13T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "21st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-kolkata-knight-riders-22nd-match-1529265/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-04-14T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "22nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-lucknow-super-giants-23rd-match-1529266/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-04-15T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "23rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-punjab-kings-24th-match-1529267/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-04-16T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "24th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-kolkata-knight-riders-25th-match-1529268/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-17T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "25th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-delhi-capitals-26th-match-1529269/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-18T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "26th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-chennai-super-kings-27th-match-1529270/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-04-18T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "27th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-rajasthan-royals-28th-match-1529271/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-04-19T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "28th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-lucknow-super-giants-29th-match-1529272/full-scorecard",
+      "teams": [
+        "Punjab Kings",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-04-19T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "29th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-mumbai-indians-30th-match-1529273/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-20T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "30th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-delhi-capitals-31st-match-1529274/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-04-21T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "31st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-rajasthan-royals-32nd-match-1529275/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-04-22T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "32nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-chennai-super-kings-33rd-match-1529276/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-04-23T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "33rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-gujarat-titans-34th-match-1529277/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-04-24T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "34th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-punjab-kings-35th-match-1529278/full-scorecard",
+      "teams": [
+        "Delhi Capitals",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-04-25T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "35th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-sunrisers-hyderabad-36th-match-1529279/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Sunrisers Hyderabad"
+      ],
+      "startTime": "2026-04-25T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "36th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-gujarat-titans-37th-match-1529280/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-26T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "37th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-kolkata-knight-riders-38th-match-1529281/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-04-26T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "38th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-royal-challengers-bengaluru-39th-match-1529282/full-scorecard",
+      "teams": [
+        "Delhi Capitals",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-04-27T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "39th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-rajasthan-royals-40th-match-1529283/full-scorecard",
+      "teams": [
+        "Punjab Kings",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-04-28T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "40th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-sunrisers-hyderabad-41st-match-1529284/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Sunrisers Hyderabad"
+      ],
+      "startTime": "2026-04-29T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "41st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-royal-challengers-bengaluru-42nd-match-1529285/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-04-30T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "42nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-delhi-capitals-43rd-match-1529286/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-05-01T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "43rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-mumbai-indians-44th-match-1529287/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-05-02T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "44th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-kolkata-knight-riders-45th-match-1529288/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-05-03T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "45th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-punjab-kings-46th-match-1529289/full-scorecard",
+      "teams": [
+        "Punjab Kings",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-05-03T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "46th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-lucknow-super-giants-47th-match-1529290/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-05-04T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "47th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-chennai-super-kings-48th-match-1529291/full-scorecard",
+      "teams": [
+        "Delhi Capitals",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-05-05T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "48th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-punjab-kings-49th-match-1529292/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-05-06T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "49th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-royal-challengers-bengaluru-50th-match-1529293/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-05-07T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "50th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-kolkata-knight-riders-51st-match-1529294/full-scorecard",
+      "teams": [
+        "Delhi Capitals",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-05-08T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "51st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-gujarat-titans-52nd-match-1529295/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-05-09T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "52nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-lucknow-super-giants-53rd-match-1529296/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-05-10T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "53rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-mumbai-indians-54th-match-1529297/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-05-10T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "54th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-delhi-capitals-55th-match-1529298/full-scorecard",
+      "teams": [
+        "Punjab Kings",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-05-11T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "55th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-sunrisers-hyderabad-56th-match-1529299/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Sunrisers Hyderabad"
+      ],
+      "startTime": "2026-05-12T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "56th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-kolkata-knight-riders-57th-match-1529300/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-05-13T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "57th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-mumbai-indians-58th-match-1529301/full-scorecard",
+      "teams": [
+        "Punjab Kings",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-05-14T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "58th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-chennai-super-kings-59th-match-1529302/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Lucknow Super Giants"
+      ],
+      "startTime": "2026-05-15T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "59th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-gujarat-titans-60th-match-1529303/full-scorecard",
+      "teams": [
+        "Kolkata Knight Riders",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-05-16T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "60th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/punjab-kings-vs-royal-challengers-bengaluru-61st-match-1529304/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-05-17T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "61st Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/delhi-capitals-vs-rajasthan-royals-62nd-match-1529305/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Delhi Capitals"
+      ],
+      "startTime": "2026-05-17T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "62nd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/chennai-super-kings-vs-sunrisers-hyderabad-63rd-match-1529306/full-scorecard",
+      "teams": [
+        "Chennai Super Kings",
+        "Sunrisers Hyderabad"
+      ],
+      "startTime": "2026-05-18T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "63rd Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-lucknow-super-giants-64th-match-1529307/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Rajasthan Royals"
+      ],
+      "startTime": "2026-05-19T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "64th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-mumbai-indians-65th-match-1529308/full-scorecard",
+      "teams": [
+        "Mumbai Indians",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-05-20T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "65th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-chennai-super-kings-66th-match-1529309/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Chennai Super Kings"
+      ],
+      "startTime": "2026-05-21T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "66th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/sunrisers-hyderabad-vs-royal-challengers-bengaluru-67th-match-1529310/full-scorecard",
+      "teams": [
+        "Sunrisers Hyderabad",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-05-22T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "67th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/lucknow-super-giants-vs-punjab-kings-68th-match-1529311/full-scorecard",
+      "teams": [
+        "Lucknow Super Giants",
+        "Punjab Kings"
+      ],
+      "startTime": "2026-05-23T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "68th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/mumbai-indians-vs-rajasthan-royals-69th-match-1529312/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Mumbai Indians"
+      ],
+      "startTime": "2026-05-24T10:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "69th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/kolkata-knight-riders-vs-delhi-capitals-70th-match-1529313/full-scorecard",
+      "teams": [
+        "Delhi Capitals",
+        "Kolkata Knight Riders"
+      ],
+      "startTime": "2026-05-24T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": true,
+      "title": "70th Match"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-gujarat-titans-qualifier-1-1535462/full-scorecard",
+      "teams": [
+        "Royal Challengers Bengaluru",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-05-26T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": false,
+      "title": "Qualifier 1"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/rajasthan-royals-vs-sunrisers-hyderabad-eliminator-1535463/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Sunrisers Hyderabad"
+      ],
+      "startTime": "2026-05-27T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": false,
+      "title": "Eliminator"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/gujarat-titans-vs-rajasthan-royals-qualifier-2-1535464/full-scorecard",
+      "teams": [
+        "Rajasthan Royals",
+        "Gujarat Titans"
+      ],
+      "startTime": "2026-05-29T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": false,
+      "title": "Qualifier 2"
+    },
+    {
+      "url": "https://www.espncricinfo.com/series/ipl-2026-1510719/royal-challengers-bengaluru-vs-gujarat-titans-final-1535465/full-scorecard",
+      "teams": [
+        "Gujarat Titans",
+        "Royal Challengers Bengaluru"
+      ],
+      "startTime": "2026-05-31T14:00:00.000Z",
+      "completed": true,
+      "leagueStage": false,
+      "title": "Final"
+    }
+  ]
+}

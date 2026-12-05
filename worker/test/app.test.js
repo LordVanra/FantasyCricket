@@ -1,4 +1,5 @@
-import test from 'node:test';
+import test, {mock} from 'node:test';
+mock.method(globalThis,'fetch',async()=>Response.json({success:true,action:'signup',hostname:'example.com',challenge_ts:new Date(Date.now()).toISOString()}));
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
@@ -12,6 +13,7 @@ function league() { const s = emptyLeague('l', 'League', 'CODE', alice); s.membe
 function dbAdapter() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../migrations/0002_signup_security.sql', import.meta.url), 'utf8'));
   const adapter = { prepare(sql) {
     const build = args => ({ bind: (...values) => build(values),
       first: async () => db.prepare(sql).get(...args) || null,
@@ -69,7 +71,7 @@ test('stale trade cannot transfer a player now owned by someone else', () => {
 test('15 picks per member completes the draft without allowing extra picks', () => {
   const s = league(); startDraft(s, 'a', ['a', 'b'], stats);
   for (let i = 0; i < 30; i++) {
-    const id = i % 2 ? 'b' : 'a'; pick(s, id, id, `P${i}`, i, stats);
+    const id = [0, 3].includes(i % 4) ? 'a' : 'b'; pick(s, id, id, `P${i}`, i, stats);
   }
   assert.equal(s.draft.is_active, false);
   assert.equal(s.drafted.filter(p => p.user_id === 'a').length, 15);
@@ -108,9 +110,10 @@ test('concurrent database picks commit exactly one winner', async () => {
   assert.equal(saved.drafted.length, 1); assert.equal(saved.draft.current_pick, 1);
 });
 test('HTTP auth, sessions, server authority, stats upload and logout', async () => {
-  const env = { DB: dbAdapter(), AUTH_LIMITER: { limit: async () => ({ success: true }) }, STATS_SYNC_TOKEN: 'test-token' };
+  const env = { DB: dbAdapter(), AUTH_LIMITER: { limit: async () => ({ success: true }) }, TURNSTILE_SECRET_KEY:'unit-secret',TURNSTILE_SITE_KEY:'unit-site',TURNSTILE_HOSTNAMES:'example.com', STATS_SYNC_TOKEN: 'test-token' };
   let cookie = '';
   async function request(op, params = {}, extra = {}) {
+    if(op==='signUp')params={...params,turnstileToken:crypto.randomUUID()};
     const r = await worker.fetch(new Request('https://example.com/api/rpc', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie, ...extra }, body: JSON.stringify({ op, params }) }), env);
     if (r.headers.get('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0];
     return { status: r.status, data: await r.json() };
@@ -123,7 +126,21 @@ test('HTTP auth, sessions, server authority, stats upload and logout', async () 
   assert.equal((await request('signIn', credentials)).status, 200);
   assert.match(cookie, /^fantasy_session=/);
   assert.equal((await request('getUser')).data.username, 'alice');
-  await request('getDefaultLeague'); await request('joinLeague', { leagueId: 'default' });
+  assert.equal((await request('changePassword',{newPassword:'NewPassword123!'})).status,400);
+  assert.equal((await request('changePassword',{newPassword:'NewPassword123!',currentPassword:'wrong'})).status,403);
+  assert.equal((await request('deleteAccount',{currentPassword:'wrong'})).status,403);
+  const previousSession=cookie;
+  await request('signIn',credentials);
+  assert.equal((await request('changePassword',{newPassword:'NewPassword123!',currentPassword:'Password123!'})).status,200);
+  const revoked=await worker.fetch(new Request('https://example.com/api/rpc',{method:'POST',headers:{'Content-Type':'application/json',Cookie:previousSession},body:JSON.stringify({op:'getUser'})}),env);
+  assert.equal(await revoked.json(),null);
+
+  await request('getDefaultLeague');
+  assert.deepEqual((await request('getLeagues')).data, []);
+  assert.equal((await request('joinLeague', {leagueId:'default'})).status,403);
+  assert.equal((await request('ensureUserProfile', {leagueId:'default'})).status,403);
+  assert.equal((await request('joinLeagueByCode', {code:'NOT-A-CODE'})).status,404);
+  await request('joinLeagueByCode', { code: ' default ' });
   assert.equal((await request('getLeagues')).data[0].commissioner_id, (await request('getUser')).data.id);
   assert.equal((await request('saveUserTeam', { leagueId: 'default', userId: 'other', starting11: [] })).status, 403);
   assert.equal((await request('getLeagues', {}, { Origin: 'https://evil.example' })).status, 403);
@@ -161,7 +178,7 @@ test('players with no appearances can fill an entire draft', () => {
   const s = league();
   const preseason = { players: Object.fromEntries(Object.entries(players).map(([name, p]) => [name, { ...p, batting: [], bowling: [], fielding: [], matches: [] }])), matches: [] };
   startDraft(s, 'a', ['a', 'b'], preseason);
-  for (let i = 0; i < 30; i++) { const id = i % 2 ? 'b' : 'a'; pick(s, id, id, 'P' + i, i, preseason); }
+  for (let i = 0; i < 30; i++) { const id = [0, 3].includes(i % 4) ? 'a' : 'b'; pick(s, id, id, 'P' + i, i, preseason); }
   assert.equal(s.drafted.length, 30); assert.equal(s.draft.is_active, false);
   assert.equal(playerPoints(preseason.players.P0, 1).points, 0);
 });
@@ -170,7 +187,7 @@ test('manual and automatic picks create exactly one attributed announcement, inc
   const s = league(); startDraft(s, 'a', ['a', 'b'], stats);
   s.draft.auto_draft_user_ids = ['b'];
   for (let i = 0; i < 30; i++) {
-    const target = i % 2 ? 'b' : 'a';
+    const target = [0, 3].includes(i % 4) ? 'a' : 'b';
     pick(s, 'a', target, 'P' + i, i, stats);
     assert.equal(s.chat[i].message, (target === 'a' ? 'alice' : 'bob') + ' picked: P' + i);
     assert.equal(s.chat[i].kind, 'draft_pick');
@@ -184,10 +201,11 @@ test('manual and automatic picks create exactly one attributed announcement, inc
 });
 
 test('HTTP gameweek lifecycle: setup, locked lineups and automatic scheduled scoring', async () => {
-  const env={DB:dbAdapter(),AUTH_LIMITER:{limit:async()=>({success:true})},STATS_SYNC_TOKEN:'test-token'};
+  const env={DB:dbAdapter(),AUTH_LIMITER:{limit:async()=>({success:true})},TURNSTILE_SECRET_KEY:'unit-secret',TURNSTILE_SITE_KEY:'unit-site',TURNSTILE_HOSTNAMES:'example.com',STATS_SYNC_TOKEN:'test-token'};
   const realNow=Date.now; let clock=realNow(); Date.now=()=>clock;
   const clients=[];
   function client(){let cookie='';return async(op,params={})=>{
+    if(op==='signUp')params={...params,turnstileToken:crypto.randomUUID()};
     const r=await worker.fetch(new Request('https://example.com/api/rpc',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({op,params})}),env);
     if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return{status:r.status,data:await r.json()};
   };}
@@ -195,12 +213,13 @@ test('HTTP gameweek lifecycle: setup, locked lineups and automatic scheduled sco
   try{
     for(const name of ['one','two']){const call=client(),credentials={email:name+'@fantasy-app.internal',password:'Password123!'};const user=(await call('signUp',credentials)).data.user;await call('signIn',credentials);clients.push({call,user});}
     const [a,b]=clients,league=(await a.call('createLeague',{name:'Gameweeks'})).data;
-    for(const c of clients)await c.call('joinLeague',{leagueId:league.id});
+    for(const c of clients)await c.call('joinLeagueByCode',{code:league.code});
     const tournament={tournament:'test',teams:{A:[],B:[]},rosterTeams:['A','B'],matches:[],schedule:[{url:'match1',teams:['A','B'],startTime:new Date(clock+60000).toISOString(),completed:false,leagueStage:true}],players:Object.fromEntries(Object.entries(players).map(([name,p])=>[name,{...p,team:'A',batting:[{matchUrl:'match1',runs:5}]}]))};
+    tournament.schedule.push({...tournament.schedule[0],url:'match2',startTime:new Date(clock+120000).toISOString()});
     assert.equal((await upload(tournament)).status,200);
     assert.equal((await upload({...tournament,schedule:[]})).status,409);
     await a.call('startDraft',{leagueId:league.id,turnOrder:clients.map(c=>c.user.id)});
-    for(let i=0;i<30;i++){const c=clients[i%2],n=Math.floor(i/2)+(i%2)*15;assert.equal((await c.call('makeDraftPick',{leagueId:league.id,userId:c.user.id,playerId:'P'+n,currentPick:i})).status,200);}
+    for(let i=0;i<30;i++){const index=[0,3].includes(i%4)?0:1,c=clients[index],n=Math.floor(i/2)+index*15;assert.equal((await c.call('makeDraftPick',{leagueId:league.id,userId:c.user.id,playerId:'P'+n,currentPick:i})).status,200);}
     for(let i=0;i<2;i++)assert.equal((await clients[i].call('saveUserTeam',{leagueId:league.id,starting11:Array.from({length:11},(_,j)=>'P'+(i*15+j))})).status,200);
     assert.equal((await b.call('createGameweeks',{leagueId:league.id,count:1,firstRound:1})).status,403);
     assert.equal((await a.call('createGameweeks',{leagueId:league.id,count:1,firstRound:1})).status,200);
@@ -220,6 +239,12 @@ test('HTTP gameweek lifecycle: setup, locked lineups and automatic scheduled sco
     assert.equal((await a.call('getLeagueStandings',{leagueId:league.id})).data[0].played,1);
     await a.call('saveUserTeam',{leagueId:league.id,starting11:reordered});
     assert.deepEqual((await a.call('getFixtures',{leagueId:league.id})).data[0],result);
+    assert.equal((await a.call('claimFreeAgent',{leagueId:league.id,playerId:'P40'})).status,409);
+    await a.call('releasePlayer',{leagueId:league.id,playerId:'P14'});
+    assert.equal((await a.call('claimFreeAgent',{leagueId:league.id,playerId:'P40'})).status,200);
+    assert.equal((await b.call('claimFreeAgent',{leagueId:league.id,playerId:'P40'})).status,409);
+    assert.deepEqual((await a.call('getFixtures',{leagueId:league.id})).data[0],result);
+
 
   }finally{Date.now=realNow;}
 });

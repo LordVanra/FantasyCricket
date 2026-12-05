@@ -7,7 +7,7 @@ const at=n=>base+n*3600000;
 function setup(){
  const s=emptyLeague('l','League','CODE',{id:'a',username:'Alice'});s.members.push({id:'b',username:'Bob'});
  const match=(url,teams,h)=>({url,teams,startTime:new Date(at(h)).toISOString(),completed:false,leagueStage:true});
- const stats={teams:{A:[],B:[],C:[],D:[]},schedule:[match('ab1',['A','B'],10),match('cd1',['C','D'],20),match('ab2',['A','B'],30),match('ab3',['A','B'],35),match('cd2',['C','D'],40)],matches:[],players:{}};
+ const stats={teams:{A:[],B:[],C:[],D:[]},schedule:[match('ab1',['A','B'],10),match('cd1',['C','D'],20),match('ab2',['A','B'],30),match('ab3',['A','B'],35),match('cd2',['C','D'],40),match('cd3',['C','D'],50)],matches:[],players:{}};
  for(let i=0;i<22;i++){
   const name='P'+i;stats.players[name]={team:i%2?'C':'A',playerType:i%11<4?'batsman':i%11<8?'bowler':'allrounder',batting:[],bowling:[],fielding:[]};
   s.drafted.push({user_id:i<11?'a':'b',player_id:name});

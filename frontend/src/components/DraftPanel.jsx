@@ -1,3 +1,4 @@
+import { draftRoundOrder } from '../../../shared/draft.mjs';
 import React from 'react';
 
 const DraftPanel = ({ draftState, countdown, isMyTurn, currentUser, usersList, autoDraftEnabled, onToggleAutoDraft, onPlayerClick, draftSquadSize = 15 }) => {
@@ -5,7 +6,7 @@ const DraftPanel = ({ draftState, countdown, isMyTurn, currentUser, usersList, a
         return null;
     }
 
-    const turnOrder = draftState.turn_order || [];
+    const turnOrder = draftRoundOrder(draftState);
     const totalPicks = turnOrder.length * draftSquadSize;
     const isComplete = !draftState.is_active && draftState.current_pick >= totalPicks;
 
@@ -23,7 +24,7 @@ const DraftPanel = ({ draftState, countdown, isMyTurn, currentUser, usersList, a
     if (isComplete) {
         turnText = 'Draft Complete!';
     } else if (isMyTurn) {
-        turnText = "🎯 It's YOUR turn! Pick a player!";
+        turnText = "Your pick — choose a player.";
         turnClass += ' your-turn';
     }
 
@@ -35,7 +36,7 @@ const DraftPanel = ({ draftState, countdown, isMyTurn, currentUser, usersList, a
     return (
         <div id="draft-panel" className="card draft-panel">
             <div className="draft-header">
-                <h3>🏏 Live Draft</h3>
+                <h3>{draftState.format === 'snake' ? 'Snake draft' : 'Live draft'}</h3>
                 <div className="draft-header-controls">
                     <span id="draft-pick-info" className="draft-pick-info">
                         {isComplete ? `${totalPicks} of ${totalPicks} picks made` : `Pick ${Math.min(draftState.current_pick + 1, totalPicks)} of ${totalPicks}`}
@@ -56,18 +57,19 @@ const DraftPanel = ({ draftState, countdown, isMyTurn, currentUser, usersList, a
                     style={{ width: `${timerPct}%` }}
                 ></div>
             </div>
+            <p className="hint">Round {Math.floor(draftState.current_pick / Math.max(1, turnOrder.length)) + 1} of {draftSquadSize}{draftState.format === 'snake' ? ' · Pick order reverses each round' : ''}</p>
             <div className="draft-turn-info">
                 <span id="draft-turn-text" className={turnClass}>
                     {turnText}
                 </span>
                 <span id="draft-timer-text" className={`draft-timer-text${dangerClass}`}>
-                    {isComplete ? '✔' : `${countdown}s`}
+                    {isComplete ? '✔' : countdown>0 ? `${countdown}s suggested` : 'Waiting for pick'}
                 </span>
             </div>
             <div id="draft-order-list" className="draft-order-list">
                 {isComplete ? (
                     <div className="draft-complete-banner">
-                        🏆 Draft Complete! All {totalPicks} players selected.
+                        Draft complete. All {totalPicks} players selected.
                     </div>
                 ) : (
                     turnOrder.map((userId, idx) => {

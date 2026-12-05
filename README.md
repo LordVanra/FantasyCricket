@@ -140,3 +140,24 @@ The scraper imports the competition schedule (exact start times, teams, completi
 Scores remain provisional until every participating IPL team's relevant result is both finished and imported. The backend advances gameweeks every five minutes and on league requests, independently of a commissioner's browser. The existing stats workflow imports daily, so scores are not ball-by-ball live. Completed results and lineup snapshots are immutable. Wins earn 2 league points; draws 1; losses 0. Odd league sizes have byes with no head-to-head points.
 
 Trades/releases preserve locked gameweeks and remove affected players from future saved XIs. Members must refill those XIs before their deadlines; an invalid or missing XI at lock scores zero. Existing legacy fixture results are retained under their original rules and are not silently rescored. A fully completed IPL season cannot be newly scheduled retroactively; select a future competition/round.
+
+## Security controls and activation
+
+Signup requires Cloudflare Turnstile. The Worker validates success, exact hostname, action `signup`, token age, and a single-use D1 token hash. It fails closed if keys are absent or Siteverify is unavailable. No raw challenge tokens or IP addresses are stored by these controls. `CF-Connecting-IP` is used only as the Cloudflare edge network-peer identity; caller-supplied forwarding headers are ignored.
+
+Before deploying these local changes:
+
+1. Create a managed Turnstile widget for `fantasycricketgame.vercel.app` (and any other explicitly supported app host). Configure real hostnames rather than wildcard/test keys.
+2. Set Worker variables `TURNSTILE_SITE_KEY` (public widget key) and `TURNSTILE_HOSTNAMES` (comma-separated exact hostnames). Store the matching secret with `wrangler secret put TURNSTILE_SECRET_KEY`. Never put that secret in frontend code or Git.
+3. Apply D1 migration `0002_signup_security.sql` before deploying the Worker. It creates the replay-prevention table; the scheduled handler clears expired hashes.
+4. Deploy Worker bindings/config and then the frontend. The frontend obtains only the public key from `getAuthConfig`. Signup is unavailable until configuration is complete. For isolated development, use Cloudflare's documented test keys and test hostnames; production has no bypass switch.
+
+Current per-minute Worker limits: network peer API 600; network peer authentication 60; normalized account authentication 10; network peer signup 5; authenticated user API 180; sensitive user actions 5. All 429 responses include Retry-After. Cloudflare rate-limit bindings are approximate and per-location, not global quotas.
+
+Vercel currently proxies `/api` to Workers. The network peer may therefore be Vercel's egress IP, shared by many users. Account/user limits and Turnstile still apply independently. Do not trust X-Forwarded-For to work around this. Reliable per-visitor IP quotas require serving the API directly on the same Cloudflare origin or adding an authenticated, trusted proxy hop. Tune shared-peer limits against observed legitimate traffic before production activation.
+
+Password changes and account deletion require the current password. Changing a password revokes other sessions; deletion clears sessions before deleting the user. Session tokens are random, stored as hashes, and sent in HttpOnly/Secure/SameSite cookies. JSON-only requests, origin checks, cross-site Fetch Metadata rejection, bounded streaming body reads, and CSP/clickjacking/security headers provide additional protections. No browser automation was used for this audit.
+
+Validation covers missing/invalid/expired/wrong-host/wrong-action/replayed challenges, provider errors, spoofed forwarding headers, quota rejection, oversized input, current-password checks and session revocation. Provider responses are mocked in automated tests; a real configured-widget signup still needs an end-to-end check before rollout.
+
+Sources: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ and https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/

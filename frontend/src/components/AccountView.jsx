@@ -4,6 +4,7 @@ import { useNotify } from '../hooks/useNotify';
 
 const AccountView = ({ currentUser, onAccountDeleted }) => {
     const [currentPw, setCurrentPw] = useState('');
+    const [deletePw,setDeletePw]=useState('');
     const [newPw, setNewPw] = useState('');
     const [confirmPw, setConfirmPw] = useState('');
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -14,7 +15,7 @@ const AccountView = ({ currentUser, onAccountDeleted }) => {
         e.preventDefault();
         if (newPw !== confirmPw) return notify('New passwords do not match', 'error');
         try {
-            await api.changePassword(newPw);
+            await api.changePassword(newPw,currentPw);
             notify('Password updated successfully', 'success');
             setCurrentPw('');
             setNewPw('');
@@ -27,7 +28,7 @@ const AccountView = ({ currentUser, onAccountDeleted }) => {
     const handleDelete = async () => {
         if (deleteInput.toUpperCase() !== 'DELETE') return;
         try {
-            await api.deleteAccount(currentUser.id);
+            await api.deleteAccount(deletePw);
             setShowDeleteModal(false);
             onAccountDeleted();
         } catch (error) {
@@ -42,6 +43,7 @@ const AccountView = ({ currentUser, onAccountDeleted }) => {
                     <h3>Change Password</h3>
                     <p className="dim">Update your account password</p>
                     <form onSubmit={handlePasswordChange}>
+                        <div className="form-group"><label htmlFor="current-password">Current password</label><input id="current-password" type="password" autoComplete="current-password" required value={currentPw} onChange={e=>setCurrentPw(e.target.value)}/></div>
                         <div className="form-group">
                             <label htmlFor="new-password-input">New Password</label>
                             <input 
@@ -82,6 +84,7 @@ const AccountView = ({ currentUser, onAccountDeleted }) => {
                     <div className="modal-dialog danger-modal">
                         <h3>Delete Account</h3>
                         <p>This action is <strong>permanent</strong> and cannot be undone. All your data will be erased.</p>
+                        <label>Current password<input type="password" autoComplete="current-password" value={deletePw} onChange={e=>setDeletePw(e.target.value)}/></label>
                         <p className="confirm-prompt">Type <strong>DELETE</strong> to confirm:</p>
                         <input 
                             type="text" 
@@ -100,7 +103,7 @@ const AccountView = ({ currentUser, onAccountDeleted }) => {
                             </button>
                             <button 
                                 className={`btn btn-danger-glow ${deleteInput.toUpperCase() === 'DELETE' ? 'pulse-danger' : ''}`} 
-                                disabled={deleteInput.toUpperCase() !== 'DELETE'}
+                                disabled={deleteInput.toUpperCase() !== 'DELETE' || !deletePw}
                                 onClick={handleDelete}
                             >
                                 Confirm Delete

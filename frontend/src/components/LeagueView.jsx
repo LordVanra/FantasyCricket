@@ -4,6 +4,7 @@ import { useNotify } from '../hooks/useNotify';
 
 const LeagueView = ({ currentUser, currentLeague, onLeagueChange }) => {
     const [leagues, setLeagues] = useState([]);
+    const [busy,setBusy]=useState(false);
     const [joinCode, setJoinCode] = useState('');
     const [createName, setCreateName] = useState('');
     const { notify } = useNotify();
@@ -24,9 +25,9 @@ const LeagueView = ({ currentUser, currentLeague, onLeagueChange }) => {
     const handleCreateLeague = async () => {
         const name = createName.trim();
         if (!name) return notify('Enter a league name', 'error');
-        const code = name.toUpperCase().replace(/\s+/g, '-').substring(0, 20) + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        setBusy(true);
         try {
-            const league = await api.createLeague(name, code, currentUser.id);
+            const league = await api.createLeague(name);
             await api.joinLeague(currentUser.id, league.id);
             notify(`League "${name}" created! Code: ${league.code}`, 'success');
             setCreateName('');
@@ -34,23 +35,22 @@ const LeagueView = ({ currentUser, currentLeague, onLeagueChange }) => {
             onLeagueChange(league.id);
         } catch (error) {
             notify('Failed to create league: ' + error.message, 'error');
-        }
+        } finally {setBusy(false);}
     };
 
     const handleJoinLeague = async () => {
         const code = joinCode.trim().toUpperCase();
         if (!code) return notify('Enter a league code', 'error');
+        setBusy(true);
         try {
-            const leagueToJoin = leagues.find((l) => l.code?.toUpperCase() === code);
-            if (!leagueToJoin) return notify('League not found with that code', 'error');
-            await api.joinLeague(currentUser.id, leagueToJoin.id);
+            const leagueToJoin = await api.joinLeagueByCode(code);
             notify(`Joined "${leagueToJoin.name}"!`, 'success');
             setJoinCode('');
             loadLeagues();
             onLeagueChange(leagueToJoin.id);
         } catch (error) {
             notify('Failed to join league: ' + error.message, 'error');
-        }
+        } finally {setBusy(false);}
     };
 
     const handleSwitchLeague = async (leagueId) => {
@@ -65,69 +65,47 @@ const LeagueView = ({ currentUser, currentLeague, onLeagueChange }) => {
 
     return (
         <section id="league-view" className="view tab-content">
+            <header className="page-heading"><h2>Leagues</h2><p>Play against your own group. Join with an invite code or start a league.</p></header>
             <div className="league-layout">
-                <div className="card league-current-card">
+                {currentLeague && <div className="card league-current-card">
                     <div className="league-current-header">
                         <h3>Your League</h3>
                         <span id="current-league-name" className="league-name-display">
                             {currentLeague ? currentLeague.name : '-'}
                         </span>
                     </div>
-                </div>
+                    {currentLeague && <p className="dim">Invite code: <strong>{currentLeague.code}</strong></p>}
+                    {leagues.length > 1 && <label>Your leagues <select value={currentLeague?.id || ''} onChange={e=>handleSwitchLeague(e.target.value)}>{leagues.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
+                </div>}
                 <div className="league-actions-grid">
-                    <div className="card">
+                    <div className="league-form-section">
                         <h3>Join a League</h3>
                         <p className="dim">Enter the league invite code to join</p>
                         <div className="form-group">
-                            <input 
-                                type="text" 
-                                placeholder="e.g. MY-LEAGUE-X7K2" 
+                            <input
+                                type="text"
+                                aria-label="League invite code" placeholder="League invite code" onKeyDown={e=>{if(e.key==='Enter' && !busy)handleJoinLeague();}}
                                 value={joinCode}
                                 onChange={(e) => setJoinCode(e.target.value)}
                             />
                         </div>
-                        <button className="btn btn-primary" onClick={handleJoinLeague}>Join League</button>
+                        <button className="btn btn-primary" disabled={busy || !joinCode.trim()} onClick={handleJoinLeague}>Join League</button>
                     </div>
-                    <div className="card">
+                    <div className="league-form-section">
                         <h3>Create a League</h3>
                         <p className="dim">Start your own league and invite friends</p>
                         <div className="form-group">
-                            <input 
-                                type="text" 
-                                placeholder="League name" 
+                            <input
+                                type="text"
+                                aria-label="New league name" placeholder="League name" maxLength={80} onKeyDown={e=>{if(e.key==='Enter' && !busy)handleCreateLeague();}}
                                 value={createName}
                                 onChange={(e) => setCreateName(e.target.value)}
                             />
                         </div>
-                        <button className="btn btn-accent" onClick={handleCreateLeague}>Create League</button>
+                        <button className="btn btn-secondary" disabled={busy || !createName.trim()} onClick={handleCreateLeague}>Create League</button>
                     </div>
                 </div>
-                <div className="card">
-                    <h3>Available Leagues</h3>
-                    <div id="leagues-list" className="mini-list">
-                        {leagues.map((league) => {
-                            const isCurrent = currentLeague && currentLeague.id === league.id;
-                            return (
-                                <div key={league.id} className={`league-item ${isCurrent ? 'current' : ''}`}>
-                                    <div className="league-info">
-                                        <h4>{league.name}</h4>
-                                        <p className="dim">Code: <span className="league-code">{league.code}</span></p>
-                                    </div>
-                                    {isCurrent ? (
-                                        <span className="badge">Current</span>
-                                    ) : (
-                                        <button 
-                                            className="btn btn-outline btn-xs switch-league-btn" 
-                                            onClick={() => handleSwitchLeague(league.id)}
-                                        >
-                                            Join
-                                        </button>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
+
             </div>
         </section>
     );

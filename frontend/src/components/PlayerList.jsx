@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNotify } from '../hooks/useNotify';
 
-const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState, isDraftActive, isMyTurn, onDraftPick, onPlayerClick }) => {
+const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState, isDraftActive, isMyTurn, onDraftPick, onClaimPlayer, onPlayerClick }) => {
+    const [claiming,setClaiming]=useState(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [availableOnly,setAvailableOnly]=useState(false);
     const [typeFilter, setTypeFilter] = useState('all');
     const [teamFilter, setTeamFilter] = useState('all');
     const { notify } = useNotify();
@@ -48,9 +50,9 @@ const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState,
         const playerType = normalizePlayerType(player.playerType);
         const typeMatch = typeFilter === 'all' || playerType === typeFilter;
         const teamMatch = teamFilter === 'all' || (player.team || '') === teamFilter;
-        return searchMatch && typeMatch && teamMatch;
+        return searchMatch && typeMatch && teamMatch && (!availableOnly || !draftedPlayers.some(d=>d.player_id===player.name));
     });
-    
+
     const draftEnabled = Boolean(isDraftActive);
 
     const handleDraftClick = (player) => {
@@ -61,17 +63,18 @@ const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState,
     return (
         <div className="card marketplace">
             <div className={`card-header ${!draftEnabled ? 'search-only' : ''}`.trim()}>
-                {draftEnabled && <h3>Player Draft</h3>}
-                <input 
-                    type="text" 
-                    id="player-search" 
-                    placeholder="Search players..." 
+                <h3>{draftEnabled?'Player Draft':'Player pool'}</h3>
+                <input
+                    type="text"
+                    id="player-search"
+                    aria-label="Search players" placeholder="Search players..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
-            <p className="hint click-stats-hint">Click any player name to view full stats.</p>
-            {draftEnabled && (
+            <p className="hint click-stats-hint">Click a player for stats.{!draftEnabled && draftState && ' Free agents are first-come, first-served. Squads hold 15 players.'}</p>
+            <label><input type="checkbox" checked={availableOnly} onChange={e=>setAvailableOnly(e.target.checked)}/> Available players only</label>
+            {(
                 <div className="draft-filters">
                     <div className="draft-filter-group">
                         <select
@@ -100,13 +103,14 @@ const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState,
                 </div>
             )}
             <div className="player-list scrollable" id="all-players-list">
-                {players.length === 0 ? <div className="loader">Loading stats...</div> : null}
+                {players.length === 0 ? <div className="loader">No competition players loaded yet.</div> : null}
+                {players.length>0 && !filtered.length && <p>No players match these filters.</p>}
                 {filtered.map((player) => {
                     const isTaken = draftedPlayers.some(dp => dp.player_id === player.name && dp.user_id !== currentUser?.id);
                     const isInMySquad = mySquad.includes(player.name);
                     const isDraftPicked = draftEnabled && (draftState.picks || []).some(p => p.player_id === player.name);
                     const playerType = formatPlayerType(player.playerType);
-                    
+
                     // Simple points calc replicated from vanilla JS
                     let points = 0;
                     if (player.matches && player.matches.length > 0) {
@@ -114,7 +118,7 @@ const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState,
                         const batting = player.batting.find(m => m.matchUrl === lastMatchUrl) || {};
                         const bowling = player.bowling.find(m => m.matchUrl === lastMatchUrl) || {};
                         const fielding = player.fielding.find(m => m.matchUrl === lastMatchUrl) || {};
-                        
+
                         points += (parseInt(batting.runs) || 0) * 1;
                         points += (parseInt(batting.fours) || 0) * 2;
                         points += (parseInt(batting.sixes) || 0) * 3;
@@ -153,13 +157,14 @@ const PlayerList = ({ players, draftedPlayers, mySquad, currentUser, draftState,
                                 </p>
                             </div>
                             {showDraftBtn && (
-                                <button 
-                                    className="btn btn-outline btn-xs draft-btn" 
+                                <button
+                                    className="btn btn-outline btn-xs draft-btn"
                                     onClick={() => handleDraftClick(player)}
                                 >
                                     Draft
                                 </button>
                             )}
+                            {!draftEnabled && draftState && !draftState.is_active && draftState.current_pick>0 && !isTaken && !isInMySquad && <button className="btn btn-outline btn-xs" disabled={!!claiming || mySquad.length>=15} title={mySquad.length>=15?'Release a player to make room':'First-come free agent'} onClick={async()=>{setClaiming(player.name);try{await onClaimPlayer(player.name);}catch(e){notify(e.message,'error');}finally{setClaiming(null);}}}>{claiming===player.name?'Adding…':mySquad.length>=15?'Squad full':'Add player'}</button>}
                             {isInMySquad && <span className="badge">In Squad</span>}
                         </div>
                     );
